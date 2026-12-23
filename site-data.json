@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-23T07:08:27.608Z",
+  "updatedAt": "2026-12-23T07:17:01.141Z",
   "live": false,
   "platforms": [
     "https://www.youtube.com/@kangs_up",
@@ -11,45 +11,45 @@
   "schedule": [
     {
       "day": "월요일",
-      "status": "방송",
-      "title": "메인 게임 & 시청자 참여",
-      "time": "21:00 ~ 00:00"
+      "status": "휴방",
+      "title": "방송 준비",
+      "time": "-"
     },
     {
       "day": "화요일",
       "status": "휴방",
-      "title": "재충전 및 일상 기록",
-      "time": "휴식"
+      "title": "방송 준비",
+      "time": "-"
     },
     {
       "day": "수요일",
-      "status": "방송",
-      "title": "랭크 게임 & 소통 방송",
-      "time": "21:00 ~ 00:00"
+      "status": "휴방",
+      "title": "방송 준비",
+      "time": "-"
     },
     {
       "day": "목요일",
-      "status": "유동",
-      "title": "컨디션에 따라 심야 소통",
-      "time": "게릴라"
+      "status": "방송",
+      "title": "오후.. 그들 리그 출발? 준비때문에 반반...",
+      "time": "-"
     },
     {
       "day": "금요일",
-      "status": "방송",
-      "title": "불금 종합 · 인디 게임",
-      "time": "22:00 ~ 01:30"
+      "status": "휴방",
+      "title": "메리 크리스마스~ 가족과~",
+      "time": "휴식"
     },
     {
       "day": "토요일",
       "status": "방송",
-      "title": "심야 라디오 & 한 주 토크",
-      "time": "21:00 ~ 자유"
+      "title": "그들만의 리그...",
+      "time": "오후 시간..."
     },
     {
       "day": "일요일",
-      "status": "휴방",
-      "title": "다음 주 방송 준비",
-      "time": "휴식"
+      "status": "유동",
+      "title": "미정이....",
+      "time": "-"
     }
   ],
   "videos": [],
