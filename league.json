@@ -1,0 +1,69 @@
+{
+  "players": [
+    {
+      "id": "p_1797151581389",
+      "name": "[Y]캉스",
+      "race": "T",
+      "wins": 0,
+      "losses": 0,
+      "streak": 0,
+      "recentForm": [],
+      "avatarId": "real_up_1797573225123",
+      "themeTrack": "sfx:champion",
+      "memo": "😀😀😀😀😀😀",
+      "memoUpdatedAt": "16:32"
+    }
+  ],
+  "matches": [],
+  "mapPool": [
+    "투혼",
+    "서킷브레이커",
+    "폴리포이드",
+    "버미어"
+  ],
+  "soundEnabled": true,
+  "audio": {
+    "masterVolume": 0.7,
+    "ttsEnabled": false,
+    "ttsEngine": "gemini",
+    "ttsVoice": "Fenrir",
+    "ttsStyle": "esports",
+    "ttsRate": 1.05,
+    "ttsPitch": 1,
+    "activeBgmId": "bgm_terran"
+  },
+  "hud": {
+    "introDuration": 5,
+    "topbarVisible": false,
+    "topbarSize": "md",
+    "topbarShowScore": true,
+    "topbarShowAvatar": true,
+    "introPlaySound": false,
+    "introPlayVoice": false,
+    "chromaKey": false
+  },
+  "cup": null,
+  "cupHistory": [],
+  "seasons": [
+    {
+      "id": "season_1",
+      "name": "SEASON 1 : 겨울 대격돌",
+      "startDate": "2026-12-01",
+      "endDate": "2026-12-31",
+      "status": "closed",
+      "closedAt": "2026-12-18"
+    }
+  ],
+  "activeSeasonId": "season_1",
+  "live": {
+    "p1Name": "[Y]캉스",
+    "p1Race": "T",
+    "p1Score": 0,
+    "p2Name": "",
+    "p2Race": "P",
+    "p2Score": 0,
+    "currentMap": "라데온",
+    "matchDate": "2026-12-18",
+    "cupContext": null
+  }
+}
