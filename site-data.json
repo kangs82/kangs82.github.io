@@ -1,0 +1,134 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-23T06:50:37.192Z",
+  "live": false,
+  "platforms": [
+    "https://www.youtube.com/@kangs_up",
+    "https://chzzk.naver.com/118b0dafc83ef33b6c6b571252513a5a",
+    "https://www.sooplive.com/station/perstar",
+    ""
+  ],
+  "schedule": [
+    {
+      "day": "월요일",
+      "status": "방송",
+      "title": "메인 게임 & 시청자 참여",
+      "time": "21:00 ~ 00:00"
+    },
+    {
+      "day": "화요일",
+      "status": "휴방",
+      "title": "재충전 및 일상 기록",
+      "time": "휴식"
+    },
+    {
+      "day": "수요일",
+      "status": "방송",
+      "title": "랭크 게임 & 소통 방송",
+      "time": "21:00 ~ 00:00"
+    },
+    {
+      "day": "목요일",
+      "status": "유동",
+      "title": "컨디션에 따라 심야 소통",
+      "time": "게릴라"
+    },
+    {
+      "day": "금요일",
+      "status": "방송",
+      "title": "불금 종합 · 인디 게임",
+      "time": "22:00 ~ 01:30"
+    },
+    {
+      "day": "토요일",
+      "status": "방송",
+      "title": "심야 라디오 & 한 주 토크",
+      "time": "21:00 ~ 자유"
+    },
+    {
+      "day": "일요일",
+      "status": "휴방",
+      "title": "다음 주 방송 준비",
+      "time": "휴식"
+    }
+  ],
+  "videos": [],
+  "posts": [
+    {
+      "id": "p1",
+      "category": "방송후기",
+      "title": "새로운 개인 홈페이지를 열었습니다!",
+      "date": "2026-12-23",
+      "content": "안녕하세요! 게임 방송 일정과 스타크래프트 리그 순위, 그리고 소소한 일상 기록을 한곳에 모아두고 싶어 홈페이지를 만들었습니다.\n\n앞으로 자주 들러주시고 메뉴 룰렛과 방명록도 편하게 남겨주세요!"
+    }
+  ],
+  "league": {
+    "season": "2026 시즌",
+    "standings": [
+      {
+        "name": "최종병기",
+        "race": "T",
+        "win": 9,
+        "loss": 1,
+        "points": 27,
+        "memo": "A조 1위"
+      },
+      {
+        "name": "폭군",
+        "race": "Z",
+        "win": 8,
+        "loss": 2,
+        "points": 24,
+        "memo": "디펜딩 챔피언"
+      },
+      {
+        "name": "혁명가",
+        "race": "P",
+        "win": 7,
+        "loss": 3,
+        "points": 21,
+        "memo": "다승 상위권"
+      },
+      {
+        "name": "천재테란",
+        "race": "T",
+        "win": 6,
+        "loss": 4,
+        "points": 18,
+        "memo": "운영 강자"
+      },
+      {
+        "name": "투신",
+        "race": "Z",
+        "win": 5,
+        "loss": 5,
+        "points": 15,
+        "memo": "공격적 플레이"
+      },
+      {
+        "name": "괴수",
+        "race": "P",
+        "win": 4,
+        "loss": 6,
+        "points": 12,
+        "memo": "다크호스"
+      },
+      {
+        "name": "불꽃테란",
+        "race": "T",
+        "win": 3,
+        "loss": 7,
+        "points": 9,
+        "memo": "중위권"
+      },
+      {
+        "name": "총사령관",
+        "race": "P",
+        "win": 1,
+        "loss": 9,
+        "points": 3,
+        "memo": "도전자"
+      }
+    ]
+  }
+}
