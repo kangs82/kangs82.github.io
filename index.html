@@ -43,7 +43,6 @@
       --arena-surface: rgba(30, 41, 59, 0.72);
       --arena-border: rgba(148, 163, 184, 0.2);
       --roulette-stage: linear-gradient(145deg, #17153b 0%, #2b2770 55%, #0f172a 100%);
-      --gear-bg: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
     }
 
     [data-theme="dark"] {
@@ -71,7 +70,6 @@
       --arena-surface: rgba(30, 41, 59, 0.75);
       --arena-border: rgba(148, 163, 184, 0.2);
       --roulette-stage: linear-gradient(145deg, #1b1642 0%, #2d1f66 55%, #0d1322 100%);
-      --gear-bg: linear-gradient(135deg, #131926 0%, #1e293b 100%);
     }
 
     [data-theme="cream"] {
@@ -99,7 +97,6 @@
       --arena-surface: rgba(52, 41, 34, 0.78);
       --arena-border: rgba(217, 155, 102, 0.22);
       --roulette-stage: linear-gradient(145deg, #2d1e17 0%, #4b2c1d 55%, #1a1411 100%);
-      --gear-bg: linear-gradient(135deg, #211a16 0%, #352922 100%);
     }
 
     [data-theme="navy"] {
@@ -127,7 +124,6 @@
       --arena-surface: rgba(23, 45, 71, 0.78);
       --arena-border: rgba(56, 189, 248, 0.22);
       --roulette-stage: linear-gradient(145deg, #082032 0%, #10375c 55%, #060f1a 100%);
-      --gear-bg: linear-gradient(135deg, #0a1726 0%, #162e47 100%);
     }
 
     [data-theme="sage"] {
@@ -155,7 +151,6 @@
       --arena-surface: rgba(24, 49, 34, 0.78);
       --arena-border: rgba(52, 211, 153, 0.2);
       --roulette-stage: linear-gradient(145deg, #102a1d 0%, #1b4332 55%, #081c15 100%);
-      --gear-bg: linear-gradient(135deg, #102218 0%, #1d3a29 100%);
     }
 
     [data-theme="mocha"] {
@@ -183,7 +178,6 @@
       --arena-surface: rgba(46, 36, 30, 0.8);
       --arena-border: rgba(224, 159, 103, 0.22);
       --roulette-stage: linear-gradient(145deg, #2b1d16 0%, #442c20 55%, #140f0d 100%);
-      --gear-bg: linear-gradient(135deg, #1f1916 0%, #302620 100%);
     }
 
     /* =====================================================================
@@ -229,7 +223,7 @@
       font-weight: 600;
     }
 
-    /* 스타크래프트 리그 다크 아레나 / 룰렛 스테이지 / 장비 다크 카드 */
+    /* 스타크래프트 리그 다크 아레나 / 룰렛 스테이지 */
     .arena-panel {
       background: var(--arena-bg);
       border: 1px solid var(--arena-border);
@@ -318,6 +312,18 @@
       to { opacity: 1; transform: scale(1) translateY(0); }
     }
     .modal-enter { animation: modalIn 0.2s ease-out forwards; }
+
+    /* 관리자 모드 전용 요소 (평소에는 방문자에게 숨김) */
+    body:not(.is-admin) .admin-only {
+      display: none !important;
+    }
+    body:not(.is-admin) #live-status-btn,
+    body:not(.is-admin) #mobile-live-status-btn {
+      cursor: default;
+    }
+    body.is-admin #toast {
+      bottom: 4.5rem;
+    }
   </style>
 </head>
 <body class="antialiased overflow-x-hidden">
@@ -340,7 +346,7 @@
         </a>
       </div>
 
-      <button id="mobile-live-status-btn" type="button" title="클릭하여 LIVE / OFFLINE 상태 전환"
+      <button id="mobile-live-status-btn" type="button" title="현재 오프라인"
         class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer shrink-0">
         <span id="mobile-live-status-dot" class="w-2 h-2 rounded-full"></span>
         <span id="mobile-live-status-text">OFFLINE</span>
@@ -349,7 +355,7 @@
   </header>
 
   <!-- 모바일 사이드바 배경 오버레이 -->
-  <div id="sidebar-backdrop" class="fixed inset-0 z-40 bg-black/60 backdrop-blur-xs hidden lg:hidden"></div>
+  <div id="sidebar-backdrop" class="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm hidden lg:hidden"></div>
 
   <!-- =====================================================================
        좌측 고정 카테고리 사이드바 (PC 고정 / 모바일 슬라이드 드로어)
@@ -371,13 +377,13 @@
       </div>
 
       <!-- 방송 상태 전환 버튼 -->
-      <button id="live-status-btn" type="button" title="클릭하여 LIVE / OFFLINE 상태 전환"
+      <button id="live-status-btn" type="button" title="현재 오프라인"
         class="mt-4 w-full inline-flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer">
         <span class="inline-flex items-center gap-2">
           <span id="live-status-dot" class="w-2.5 h-2.5 rounded-full"></span>
           <span id="live-status-text">OFFLINE</span>
         </span>
-        <span class="text-[10px] opacity-70">클릭 전환</span>
+        <span class="admin-only text-[10px] opacity-70">클릭 전환</span>
       </button>
     </div>
 
@@ -429,10 +435,35 @@
         </a>
       </div>
 
+      <!-- 관리자 모드 전용 제어 패널 -->
+      <div id="admin-sidebar-panel" class="admin-only pt-2 space-y-2">
+        <div class="px-3 py-2 rounded-xl bg-amber-400/15 border border-amber-400/35 text-amber-200 text-[11px] font-bold flex items-center justify-between">
+          <span>🔓 관리자 모드</span>
+          <button id="admin-logout-btn" type="button" class="text-[10px] underline hover:text-white cursor-pointer">나가기</button>
+        </div>
+        <button id="export-site-data-btn" type="button"
+          class="w-full flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-extrabold bg-amber-400 hover:bg-amber-300 text-slate-950 transition shadow cursor-pointer">
+          <span>💾</span>
+          <span>site-data.json 저장</span>
+        </button>
+        <label for="import-site-data-input"
+          class="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-[11px] font-semibold bg-white/10 hover:bg-white/15 text-slate-200 border border-white/15 transition cursor-pointer">
+          <span>📂</span>
+          <span>설정 파일 불러오기</span>
+        </label>
+        <input id="import-site-data-input" type="file" accept=".json" class="hidden" />
+        <button id="open-admin-pw-modal-btn" type="button"
+          class="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-[11px] font-semibold bg-white/10 hover:bg-white/15 text-slate-200 border border-white/15 transition cursor-pointer">
+          <span>🔑</span>
+          <span>비밀번호 변경 · 초기화</span>
+          <span id="admin-pw-default-badge" class="hidden px-1.5 py-0.5 rounded text-[9px] font-bold bg-rose-500/25 text-rose-200 border border-rose-400/40">기본값</span>
+        </button>
+      </div>
+
       <!-- 깃허브 배포 안내 버튼 -->
-      <div class="pt-2">
+      <div class="admin-only pt-2">
         <button id="open-github-guide-btn" type="button"
-          class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold bg-white/8 hover:bg-white/14 text-slate-200 border border-white/12 transition cursor-pointer">
+          class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/15 text-slate-200 border border-white/15 transition cursor-pointer">
           <span>🚀</span>
           <span>GitHub 업로드 가이드</span>
         </button>
@@ -445,7 +476,7 @@
         <span class="font-semibold text-slate-300">테마 컬러</span>
         <span id="current-theme-label" class="text-slate-400">스튜디오 믹스</span>
       </div>
-      <div id="theme-palette-sidebar" class="flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-xl bg-white/6 border border-white/10" aria-label="배경 테마 선택">
+      <div id="theme-palette-sidebar" class="flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-xl bg-white/10 border border-white/10" aria-label="배경 테마 선택">
         <!-- JS에서 6개 컬러칩 렌더링 -->
       </div>
     </div>
@@ -463,9 +494,9 @@
       <section id="home" class="pt-6 sm:pt-10 space-y-5 scroll-mt-20">
         <div class="rounded-3xl border t-card overflow-hidden shadow-md">
           <!-- 상단 컬러 포인트 바 -->
-          <div class="h-1.5 w-full bg-gradient-to-r from-indigo-500 via-amber-400 via-emerald-400 to-rose-500"></div>
+          <div class="h-1.5 w-full bg-gradient-to-r from-indigo-500 via-amber-400 to-rose-500"></div>
 
-          <!-- 고정 상단 배너 이미지 (banner.jpg 또는 banner.png 자동 탐색) -->
+          <!-- 고정 상단 배너 이미지 (banner.png 또는 banner.jpg 자동 탐색) -->
           <div id="hero-banner-wrap" class="relative w-full h-56 sm:h-72 md:h-80 t-surface border-b t-border overflow-hidden">
             <img id="hero-banner-img" alt="시츄 두 마리와 남자 주인이 바다에서 쉬고 있는 상단 배너"
               class="hidden w-full h-full object-cover object-center" />
@@ -473,13 +504,13 @@
             <!-- 같은 폴더에 배너 이미지가 없을 때 표시 -->
             <div id="hero-banner-fallback" class="hidden absolute inset-0 flex-col items-center justify-center gap-3 p-6 text-center bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white">
               <div class="space-y-1">
-                <p class="text-sm font-semibold">상단 고정 배너 이미지(`banner.png` 또는 `banner.jpg`)를 넣어주세요</p>
-                <p class="text-xs text-slate-300 leading-relaxed">
-                  `index.html`과 같은 폴더(또는 GitHub 저장소)에 이미지를 두면 자동으로 고정 표시됩니다.
+                <p class="admin-only text-sm font-semibold">상단 고정 배너 이미지(banner.png 또는 banner.jpg)를 넣어주세요</p>
+                <p class="admin-only text-xs text-slate-300 leading-relaxed">
+                  index.html과 같은 폴더(또는 GitHub 저장소)에 이미지를 두면 자동으로 고정 표시됩니다.
                 </p>
               </div>
               <label for="hero-banner-file-input"
-                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-400 text-slate-950 text-xs font-bold hover:bg-amber-300 transition cursor-pointer shadow">
+                class="admin-only inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-400 text-slate-950 text-xs font-bold hover:bg-amber-300 transition cursor-pointer shadow">
                 🖼️ 내 PC에서 이미지 선택해 미리보기
               </label>
               <input id="hero-banner-file-input" type="file" accept="image/*" class="hidden" />
@@ -490,7 +521,7 @@
             <div class="flex flex-col md:flex-row items-start md:items-center gap-6">
               <!-- 아바타 -->
               <div class="relative shrink-0">
-                <div class="w-22 h-22 sm:w-24 sm:h-24 rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-900 to-violet-900 flex items-center justify-center shadow-lg border border-indigo-400/30">
+                <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-900 to-violet-900 flex items-center justify-center shadow-lg border border-indigo-400/30">
                   <svg class="w-11 h-11 text-indigo-300" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
                     <path stroke-linecap="round" stroke-linejoin="round" d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path>
@@ -503,7 +534,7 @@
               <div class="flex-1 space-y-3.5">
                 <div class="space-y-1">
                   <div class="inline-flex items-center gap-2">
-                    <span id="hero-subtitle" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-500/12 text-indigo-500">Game Streamer & Daily Blogger</span>
+                    <span id="hero-subtitle" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-500">Game Streamer & Daily Blogger</span>
                   </div>
                   <h1 id="hero-nickname" class="text-2xl sm:text-3xl font-extrabold tracking-tight"></h1>
                   <p id="hero-bio" class="text-sm sm:text-base t-muted leading-relaxed max-w-2xl"></p>
@@ -513,7 +544,7 @@
                 <div class="flex flex-wrap items-center gap-2 pt-1">
                   <div id="platform-links" class="flex flex-wrap gap-2"></div>
                   <button id="open-platform-modal-btn" type="button" title="플랫폼 링크 주소 수정"
-                    class="inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold border t-surface t-muted hover:border-indigo-500 hover:opacity-100 transition cursor-pointer">
+                    class="admin-only inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold border t-surface t-muted hover:border-indigo-500 hover:opacity-100 transition cursor-pointer">
                     ✏️ 링크 수정
                   </button>
                 </div>
@@ -578,7 +609,7 @@
               </div>
               <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">스타크래프트 리그 현황</h2>
               <p class="text-xs sm:text-sm text-slate-300">
-                실시간 순위표를 확인하거나, 직접 저장한 리그 <strong class="text-amber-300">HTML 파일</strong>을 올려 시청자와 공유할 수 있습니다.
+                실시간 순위표와 상세 리그 <strong class="text-amber-300">HTML 기록표</strong>를 한눈에 확인할 수 있습니다.
               </p>
             </div>
 
@@ -622,7 +653,7 @@
                 <button type="button" data-race="P" class="race-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold race-P opacity-75 hover:opacity-100 cursor-pointer">프로토스 (P)</button>
               </div>
 
-              <div class="flex flex-wrap items-center gap-2">
+              <div class="admin-only flex flex-wrap items-center gap-2">
                 <button id="open-league-edit-btn" type="button"
                   class="px-3 py-1.5 rounded-xl text-xs font-semibold arena-surface text-white hover:bg-white/15 transition cursor-pointer">
                   ✏️ 순위 편집
@@ -658,8 +689,8 @@
                 </table>
               </div>
             </div>
-            <p class="text-[11px] text-slate-400">
-              💡 <strong>시청자 공유 팁:</strong> 순위를 수정한 뒤 <strong>[league.json 저장]</strong>을 눌러 다운받은 파일을 GitHub 저장소(`index.html`과 같은 폴더)에 올리면 모든 시청자가 최신 순위를 볼 수 있습니다.
+            <p class="admin-only text-[11px] text-slate-400">
+              💡 <strong>시청자 공유 팁:</strong> 순위를 수정한 뒤 <strong>[site-data.json 저장]</strong>(또는 <strong>[league.json 저장]</strong>)으로 내려받은 파일을 GitHub 저장소(index.html과 같은 폴더)에 올리면 모든 시청자가 최신 순위를 볼 수 있습니다.
             </p>
           </div>
 
@@ -668,7 +699,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div class="flex flex-wrap items-center gap-2">
                 <label for="league-html-file-input"
-                  class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-400 text-slate-950 hover:bg-amber-300 transition cursor-pointer shadow">
+                  class="admin-only inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-400 text-slate-950 hover:bg-amber-300 transition cursor-pointer shadow">
                   📤 HTML 파일 열기 (미리보기)
                 </label>
                 <input id="league-html-file-input" type="file" accept=".html,.htm" class="hidden" />
@@ -701,8 +732,8 @@
               <div id="league-html-empty" class="py-16 px-6 text-center space-y-3">
                 <div class="w-12 h-12 rounded-2xl bg-amber-400/15 text-amber-300 flex items-center justify-center text-2xl mx-auto">📄</div>
                 <div class="space-y-1 max-w-md mx-auto">
-                  <p class="text-sm font-bold text-white">연결된 리그 HTML 파일(`league.html`)이 없습니다</p>
-                  <p class="text-xs text-slate-300 leading-relaxed">
+                  <p class="text-sm font-bold text-white">등록된 리그 HTML 파일이 아직 없습니다</p>
+                  <p class="admin-only text-xs text-slate-300 leading-relaxed">
                     위 <strong>[HTML 파일 열기]</strong> 버튼으로 저장해 둔 스타 리그 HTML 파일을 바로 미리보거나,<br />
                     파일 이름을 <strong class="text-amber-300">league.html</strong>로 바꿔 GitHub 저장소에 함께 올리면 모든 시청자에게 자동 표시됩니다.
                   </p>
@@ -722,10 +753,10 @@
           <div>
             <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-500">BROADCAST</span>
             <h2 class="text-2xl font-extrabold tracking-tight mt-1.5">주간 방송 스케줄</h2>
-            <p class="text-xs sm:text-sm t-muted mt-1">월~일 주간 일정입니다. 우측 버튼으로 언제든 직접 수정할 수 있습니다. (KST 기준)</p>
+            <p class="text-xs sm:text-sm t-muted mt-1">월~일 주간 일정입니다. <span class="admin-only">우측 버튼으로 언제든 직접 수정할 수 있습니다. </span>(KST 기준)</p>
           </div>
           <button id="open-schedule-modal-btn" type="button"
-            class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl border t-card text-xs sm:text-sm font-semibold hover:border-emerald-500 transition cursor-pointer shrink-0 shadow-xs">
+            class="admin-only inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl border t-card text-xs sm:text-sm font-semibold hover:border-emerald-500 transition cursor-pointer shrink-0 shadow-sm">
             <span class="text-emerald-500">✏️</span>
             스케줄 수정
           </button>
@@ -743,9 +774,9 @@
           <div>
             <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/15 text-rose-500">HIGHLIGHTS</span>
             <h2 class="text-2xl font-extrabold tracking-tight mt-1.5">추천 영상 & 하이라이트</h2>
-            <p class="text-xs sm:text-sm t-muted mt-1">유튜브 링크만 넣으면 썸네일이 자동으로 등록됩니다.</p>
+            <p class="text-xs sm:text-sm t-muted mt-1">방송 하이라이트와 추천 영상 모음입니다.<span class="admin-only"> 유튜브 링크만 넣으면 썸네일이 자동으로 등록됩니다.</span></p>
           </div>
-          <div class="flex items-center gap-2 shrink-0">
+          <div class="admin-only flex items-center gap-2 shrink-0">
             <button id="open-video-modal-btn" type="button"
               class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-500 text-white text-xs sm:text-sm font-semibold hover:bg-rose-600 transition shadow-sm cursor-pointer">
               + 영상 등록
@@ -769,7 +800,7 @@
             <h2 class="text-2xl font-extrabold tracking-tight mt-1.5">개인 블로그 & 일상</h2>
           </div>
           <button id="open-write-modal-btn" type="button"
-            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-sky-500 text-white text-sm font-semibold hover:bg-sky-600 transition shadow-sm cursor-pointer">
+            class="admin-only inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-sky-500 text-white text-sm font-semibold hover:bg-sky-600 transition shadow-sm cursor-pointer">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path>
             </svg>
@@ -804,7 +835,7 @@
               <div class="w-full max-w-[280px] aspect-square relative rounded-full p-1 bg-white/10 shadow-2xl">
                 <canvas id="roulette-canvas" class="w-full h-full block"></canvas>
               </div>
-              <div id="roulette-result" class="mt-4 px-4 py-2.5 rounded-xl bg-white/12 border border-white/20 text-white text-sm font-bold text-center min-w-[220px]">
+              <div id="roulette-result" class="mt-4 px-4 py-2.5 rounded-xl bg-white/15 border border-white/20 text-white text-sm font-bold text-center min-w-[220px]">
                 오늘의 메뉴를 추첨해보세요! 🍽️
               </div>
             </div>
@@ -831,7 +862,7 @@
                 <p class="text-xs t-muted mt-0.5">몰래 다녀간 시청자분들의 메뉴 추첨 로그입니다.</p>
               </div>
               <button id="reset-roulette-logs-btn" type="button"
-                class="px-2.5 py-1.5 rounded-lg border t-surface text-[11px] font-medium t-muted hover:text-rose-500 transition cursor-pointer shrink-0">
+                class="admin-only px-2.5 py-1.5 rounded-lg border t-surface text-[11px] font-medium t-muted hover:text-rose-500 transition cursor-pointer shrink-0">
                 기록 초기화
               </button>
             </div>
@@ -881,15 +912,21 @@
     <footer class="border-t t-border t-card">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 py-7 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm t-muted">
         <p>&copy; <span id="footer-year"></span> <span id="footer-brand">STUDIO LOG</span>. Hosted on GitHub Pages.</p>
-        <a href="#home" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border t-surface t-text text-xs font-medium hover:opacity-80 transition">
-          ↑ 맨 위로 이동
-        </a>
+        <div class="flex items-center gap-2">
+          <button id="admin-lock-btn" type="button" title="관리자 모드" aria-label="관리자 모드"
+            class="inline-flex items-center justify-center w-8 h-8 rounded-xl border border-transparent hover:border-current text-xs opacity-40 hover:opacity-100 transition cursor-pointer">
+            🔒
+          </button>
+          <a href="#home" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border t-surface t-text text-xs font-medium hover:opacity-80 transition">
+            ↑ 맨 위로 이동
+          </a>
+        </div>
       </div>
     </footer>
   </div>
 
   <!-- =====================================================================
-       모달 1: 블로그 글 상세 보기 (직접 작성한 글은 삭제 가능)
+       모달 1: 블로그 글 상세 보기 (관리자 모드에서 삭제 가능)
   ====================================================================== -->
   <div id="read-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
     <div class="modal-enter w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-3xl border t-card p-6 sm:p-8 shadow-2xl">
@@ -905,7 +942,7 @@
       </div>
       <hr class="my-5 t-border" />
       <div id="modal-post-content" class="text-sm sm:text-base leading-relaxed whitespace-pre-line"></div>
-      <div id="modal-delete-wrap" class="hidden mt-6 pt-4 border-t t-border flex justify-end">
+      <div id="modal-delete-wrap" class="admin-only hidden mt-6 pt-4 border-t t-border flex justify-end">
         <button id="modal-delete-btn" type="button"
           class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-500/15 text-rose-500 hover:bg-rose-500/25 transition cursor-pointer">
           이 글 삭제하기
@@ -984,47 +1021,59 @@
   </div>
 
   <!-- =====================================================================
-       모달 4: 추천 영상 & 하이라이트 등록
+       모달 4: 추천 영상 등록
   ====================================================================== -->
   <div id="video-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-    <div class="modal-enter w-full max-w-md rounded-3xl border t-card p-6 sm:p-7 shadow-2xl">
+    <div class="modal-enter w-full max-w-lg rounded-3xl border t-card p-6 sm:p-8 shadow-2xl">
       <div class="flex items-center justify-between mb-5">
         <div>
-          <h3 class="text-lg font-bold">추천 영상 등록</h3>
-          <p class="text-xs t-muted mt-0.5">유튜브 URL을 입력하면 썸네일이 자동 추출됩니다.</p>
+          <h3 class="text-lg font-bold">🎬 추천 영상 등록</h3>
+          <p class="text-xs t-muted mt-0.5">유튜브 주소를 입력하면 썸네일이 자동으로 등록됩니다.</p>
         </div>
         <button id="close-video-modal" type="button" aria-label="닫기" class="p-2 rounded-xl t-surface hover:opacity-80 transition cursor-pointer">
           ✕
         </button>
       </div>
-
       <form id="video-add-form" class="space-y-4">
         <div>
-          <label class="block text-xs font-medium t-muted mb-1.5">유튜브 URL</label>
-          <input id="video-url-input" type="url" required placeholder="https://www.youtube.com/watch?v=... 또는 youtu.be/..."
+          <label for="video-url-input" class="block text-xs font-medium t-muted mb-1.5">유튜브 영상 URL</label>
+          <input id="video-url-input" type="url" required placeholder="https://www.youtube.com/watch?v=..."
             class="t-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
         </div>
         <div>
-          <label class="block text-xs font-medium t-muted mb-1.5">영상 제목</label>
-          <input id="video-title-input" type="text" required maxlength="60" placeholder="영상 제목을 입력하세요"
+          <label for="video-title-input" class="block text-xs font-medium t-muted mb-1.5">영상 제목</label>
+          <input id="video-title-input" type="text" required placeholder="예: 스타크래프트 리그 레전드 역전승!"
             class="t-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
         </div>
         <div>
-          <label class="block text-xs font-medium t-muted mb-1.5">카테고리 태그</label>
+          <label for="video-tag-input" class="block text-xs font-medium t-muted mb-1.5">태그</label>
           <select id="video-tag-input" class="t-input w-full px-3.5 py-2.5 rounded-xl text-sm">
             <option value="하이라이트">하이라이트</option>
             <option value="레전드">레전드</option>
-            <option value="게임">게임</option>
-            <option value="소통">소통</option>
+            <option value="스타 리그">스타 리그</option>
             <option value="일상">일상</option>
+            <option value="추천">추천</option>
           </select>
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" id="cancel-video-modal" class="px-4 py-2.5 rounded-xl text-sm font-medium border t-surface cursor-pointer">취소</button>
-          <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold t-accent-bg cursor-pointer">등록하기</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-rose-500 text-white hover:bg-rose-600 transition cursor-pointer">등록하기</button>
         </div>
       </form>
     </div>
+  </div>
+
+  <!-- 관리자 모드 플로팅 빠른 저장 바 -->
+  <div id="admin-floating-bar" class="admin-only fixed bottom-4 right-4 z-40 flex items-center gap-2 px-3 py-2 rounded-2xl bg-slate-900/95 text-white border border-amber-400/45 shadow-2xl backdrop-blur-md">
+    <span class="hidden sm:inline text-[11px] font-bold text-amber-300 px-1">🔓 관리자</span>
+    <button id="floating-export-site-data-btn" type="button"
+      class="px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950 text-xs font-extrabold hover:bg-amber-300 transition cursor-pointer">
+      💾 site-data.json 저장
+    </button>
+    <button id="floating-admin-logout-btn" type="button" title="관리자 모드 나가기"
+      class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold transition cursor-pointer">
+      나가기
+    </button>
   </div>
 
   <!-- 토스트 알림 (alert 대신 사용) -->
@@ -1038,7 +1087,7 @@
       <div class="flex items-center justify-between mb-4">
         <div>
           <h3 class="text-lg font-bold">🏆 스타크래프트 리그 순위 편집</h3>
-          <p class="text-xs t-muted mt-0.5">선수 정보를 수정하거나 추가하세요. 저장 후 `league.json`으로 내보내 GitHub에 올리면 시청자에게 공유됩니다.</p>
+          <p class="text-xs t-muted mt-0.5">선수 정보를 수정하거나 추가하세요. 저장 후 site-data.json 또는 league.json으로 내보내 GitHub에 올리면 시청자에게 공유됩니다.</p>
         </div>
         <button id="close-league-edit-modal" type="button" aria-label="닫기" class="p-2 rounded-xl t-surface hover:opacity-80 cursor-pointer">✕</button>
       </div>
@@ -1053,7 +1102,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 pt-4 border-t t-border sticky bottom-0 t-card">
           <button type="button" id="reset-league-btn"
             class="px-3.5 py-2 rounded-xl text-xs font-medium border t-surface t-muted hover:text-rose-500 transition cursor-pointer">
-            샘플로 복원
+            기본값으로 복원
           </button>
           <div class="flex items-center gap-2">
             <button type="button" id="cancel-league-edit-modal" class="px-4 py-2 rounded-xl text-sm font-medium border t-surface cursor-pointer">취소</button>
@@ -1078,9 +1127,9 @@
           <p class="font-bold t-accent">1. 저장소 폴더 구성 (같은 폴더에 업로드)</p>
           <ul class="list-disc pl-5 t-muted space-y-1 text-xs">
             <li><strong class="t-text">index.html</strong> — 이 메인 홈페이지 파일</li>
+            <li><strong class="t-text">site-data.json</strong> — 관리자 모드에서 [저장]한 통합 설정 파일 (링크·스케줄·영상·블로그·리그 순위·LIVE 상태·암호화된 관리자 비밀번호)</li>
             <li><strong class="t-text">banner.png</strong> (또는 <strong class="t-text">banner.jpg</strong>) — 상단 시츄 &amp; 바다 배너</li>
             <li><strong class="t-text">league.html</strong> — 스타 리그 HTML 파일 (선택, 뷰어에 자동 표시)</li>
-            <li><strong class="t-text">league.json</strong> — 순위표에서 [저장]한 파일 (선택, 순위표 자동 반영)</li>
           </ul>
         </div>
         <div class="rounded-2xl border t-surface p-3.5 space-y-1">
@@ -1091,9 +1140,10 @@
           </p>
         </div>
         <div class="rounded-2xl border t-surface p-3.5 space-y-1">
-          <p class="font-bold t-accent">3. 스타 리그 파일 업데이트 방법</p>
+          <p class="font-bold t-accent">3. 내용·비밀번호 수정 후 전체 시청자에게 반영하기</p>
           <p class="text-xs t-muted">
-            매주 경기 후 GitHub 저장소에 새 <strong class="t-text">league.html</strong> 또는 <strong class="t-text">league.json</strong>을 덮어쓰기(Upload files)만 하면 홈페이지에 자동 반영됩니다.
+            화면에서 편하게 수정한 뒤 <strong class="t-text">[💾 site-data.json 저장]</strong>을 눌러 내려받은 파일 1개만
+            GitHub 저장소에 덮어쓰기(Upload files)하면 1~2분 안에 모든 시청자 화면에 반영됩니다.
           </p>
         </div>
       </div>
@@ -1119,7 +1169,7 @@
       <form id="platform-edit-form" class="space-y-3.5">
         <div id="platform-edit-rows" class="space-y-3"></div>
         <p class="text-[11px] t-muted leading-relaxed">
-          💡 주소를 비워두면 해당 버튼은 숨겨집니다. GitHub에 올려 <strong>모든 시청자</strong>에게도 내 주소로 보이게 하려면 <code>SITE_CONFIG.platforms</code>의 주소도 함께 바꿔주세요.
+          💡 주소를 비워두면 해당 버튼은 숨겨집니다. 수정 후 <strong>[💾 site-data.json 저장]</strong>을 눌러 GitHub에 올리면 <strong>모든 시청자</strong>에게 내 주소로 표시됩니다.
         </p>
         <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t t-border">
           <button type="button" id="reset-platform-btn"
@@ -1136,6 +1186,107 @@
   </div>
 
   <!-- =====================================================================
+       모달 8: 관리자 모드 로그인
+  ====================================================================== -->
+  <div id="admin-login-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+    <div class="modal-enter w-full max-w-sm rounded-3xl border t-card p-6 sm:p-7 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold">🔒 관리자 모드</h3>
+          <p class="text-xs t-muted mt-0.5">비밀번호를 입력하면 수정·저장 버튼이 나타납니다.</p>
+        </div>
+        <button id="close-admin-login-modal" type="button" aria-label="닫기" class="p-2 rounded-xl t-surface hover:opacity-80 transition cursor-pointer">✕</button>
+      </div>
+      <form id="admin-login-form" class="space-y-3.5">
+        <div>
+          <label for="admin-password-input" class="block text-xs font-medium t-muted mb-1.5">관리자 비밀번호</label>
+          <input id="admin-password-input" type="password" autocomplete="current-password" required
+            placeholder="비밀번호 입력"
+            class="t-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+          <p id="admin-login-error" class="hidden text-xs text-rose-500 font-medium mt-1.5">비밀번호가 일치하지 않습니다.</p>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button type="button" id="toggle-admin-forgot-btn" class="text-[11px] t-muted hover:underline cursor-pointer">
+            비밀번호를 잊으셨나요?
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" id="cancel-admin-login-modal" class="px-3.5 py-2 rounded-xl text-sm font-medium border t-surface cursor-pointer">취소</button>
+            <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold t-accent-bg cursor-pointer">잠금 해제</button>
+          </div>
+        </div>
+      </form>
+
+      <!-- 비밀번호 분실 시 초기화 안내 -->
+      <div id="admin-forgot-box" class="hidden rounded-2xl border t-surface p-3.5 space-y-2 text-[11px] t-muted leading-relaxed">
+        <p class="font-bold t-text">🔄 비밀번호 초기화 방법 (본인만 가능)</p>
+        <p>GitHub 계정이 있는 본인만 아래 방법으로 기본값(<strong class="t-text">1234</strong>)으로 되돌릴 수 있습니다.</p>
+        <ol class="list-decimal pl-4 space-y-1">
+          <li>GitHub 저장소에서 <strong class="t-text">site-data.json</strong> 파일을 엽니다.</li>
+          <li>우측 상단 <strong class="t-text">연필 아이콘(Edit)</strong>을 클릭합니다.</li>
+          <li><code class="px-1 py-0.5 rounded bg-black/10 t-text">"adminPasswordHash": "..."</code> 줄을 지우고 저장(Commit)합니다.</li>
+        </ol>
+        <button id="clear-local-pw-btn" type="button"
+          class="hidden w-full mt-1 py-2 rounded-xl border border-rose-500/35 bg-rose-500/10 text-rose-500 font-semibold hover:bg-rose-500/20 transition cursor-pointer">
+          이 기기에 임시 변경한 비밀번호 지우기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       모달 9: 관리자 비밀번호 변경 및 초기화
+  ====================================================================== -->
+  <div id="admin-password-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+    <div class="modal-enter w-full max-w-md rounded-3xl border t-card p-6 sm:p-7 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold">🔑 비밀번호 변경 · 초기화</h3>
+          <p class="text-xs t-muted mt-0.5">새 비밀번호는 SHA-256으로 암호화되어 저장됩니다.</p>
+        </div>
+        <button id="close-admin-pw-modal" type="button" aria-label="닫기" class="p-2 rounded-xl t-surface hover:opacity-80 transition cursor-pointer">✕</button>
+      </div>
+
+      <form id="admin-password-form" class="space-y-3">
+        <div>
+          <label for="pw-current-input" class="block text-xs font-medium t-muted mb-1">현재 비밀번호</label>
+          <input id="pw-current-input" type="password" autocomplete="current-password" required
+            placeholder="현재 비밀번호 입력 (초기값: 1234)"
+            class="t-input w-full px-3.5 py-2 rounded-xl text-sm" />
+        </div>
+        <div>
+          <label for="pw-new-input" class="block text-xs font-medium t-muted mb-1">새 비밀번호 (4자 이상)</label>
+          <input id="pw-new-input" type="password" autocomplete="new-password" minlength="4" required
+            placeholder="새 비밀번호 입력"
+            class="t-input w-full px-3.5 py-2 rounded-xl text-sm" />
+        </div>
+        <div>
+          <label for="pw-confirm-input" class="block text-xs font-medium t-muted mb-1">새 비밀번호 확인</label>
+          <input id="pw-confirm-input" type="password" autocomplete="new-password" minlength="4" required
+            placeholder="새 비밀번호 한 번 더 입력"
+            class="t-input w-full px-3.5 py-2 rounded-xl text-sm" />
+        </div>
+        <p id="pw-change-error" class="hidden text-xs text-rose-500 font-medium"></p>
+
+        <div class="rounded-2xl border t-surface p-3 text-[11px] t-muted leading-relaxed space-y-1">
+          <p>💡 변경 후 <strong class="t-text">[💾 site-data.json 저장]</strong>을 눌러 GitHub에 올려야 다른 기기에서도 새 비밀번호로 적용됩니다.</p>
+          <p>🛡️ 포털·은행 등에서 쓰는 비밀번호와는 <strong class="t-text">다른 전용 비밀번호</strong>를 사용해 주세요.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t t-border">
+          <button type="button" id="pw-reset-default-btn"
+            class="px-3 py-2 rounded-xl text-xs font-medium border t-surface t-muted hover:text-rose-500 transition cursor-pointer">
+            1234로 초기화
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" id="cancel-admin-pw-modal" class="px-4 py-2 rounded-xl text-sm font-medium border t-surface cursor-pointer">취소</button>
+            <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold t-accent-bg cursor-pointer">변경하기</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
        JavaScript: 쉬운 커스터마이징 설정(SITE_CONFIG) 및 기능 구현
   ====================================================================== -->
   <script>
@@ -1143,6 +1294,11 @@
     // 1. 사이트 기본 설정 (GitHub 배포 시 여기서 내용·주소를 직접 수정)
     // =====================================================================
     const SITE_CONFIG = {
+      // 기본 관리자 비밀번호 (관리자 모드의 [비밀번호 변경] 메뉴에서 안전하게 변경·초기화 가능)
+      adminPassword: "1234",
+      // 통합 설정 파일 경로 (관리자 모드에서 [site-data.json 저장] 후 GitHub에 업로드)
+      siteDataUrl: "./site-data.json",
+
       brandName: "STUDIO LOG",
       subtitle: "GAME STREAMER & DAILY BLOGGER",
       nickname: "나의 게임 & 일상 스튜디오",
@@ -1281,8 +1437,36 @@
       HERO_BANNER: "studio_fixed_hero_banner",
       LEAGUE_DATA: "studio_v4_league_data",
       LEAGUE_HTML: "studio_v4_league_html",
-      PLATFORMS: "studio_v4_platforms"
+      PLATFORMS: "studio_v4_platforms",
+      ADMIN_SESSION: "studio_v4_admin_session",
+      ADMIN_PW_HASH: "studio_v4_admin_pw_hash"
     };
+
+    const ADMIN_PW_DEFAULT_SENTINEL = "__DEFAULT__";
+
+    // 관리자 모드 상태 및 원격 통합 설정 데이터
+    let isAdminMode = false;
+    let REMOTE_SITE_DATA = null;
+    let REMOTE_LEAGUE_DATA = null;
+
+    function readAdminDraft(key, fallback) {
+      if (!isAdminMode) return fallback;
+      return readStorageJSON(key, fallback);
+    }
+
+    async function loadRemoteSiteData() {
+      if (window.location.protocol === "file:") return;
+      try {
+        const res = await fetch(SITE_CONFIG.siteDataUrl, { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && typeof data === "object") {
+          REMOTE_SITE_DATA = data;
+        }
+      } catch (e) {
+        // site-data.json이 아직 업로드되지 않은 경우 기본 설정 사용
+      }
+    }
 
     // =====================================================================
     // 2. 공통 유틸리티 함수
@@ -1296,6 +1480,57 @@
         .replace(/'/g, "&#39;");
     }
 
+    // 순수 JS SHA-256 해시 (로컬 file:// 및 https:// 모두 지원)
+    function sha256Hex(message) {
+      const K = [
+        0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+        0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+        0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+        0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+        0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+        0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+        0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+        0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+      ];
+      const bytes = new TextEncoder().encode(String(message));
+      const bitLen = bytes.length * 8;
+      const padLen = (bytes.length + 9 + 63) & ~63;
+      const buf = new Uint8Array(padLen);
+      buf.set(bytes);
+      buf[bytes.length] = 0x80;
+      const view = new DataView(buf.buffer);
+      view.setUint32(padLen - 8, Math.floor(bitLen / 0x100000000), false);
+      view.setUint32(padLen - 4, bitLen >>> 0, false);
+
+      let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
+      let h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+      const w = new Uint32Array(64);
+      const rotr = (n, x) => (x >>> n) | (x << (32 - n));
+
+      for (let offset = 0; offset < padLen; offset += 64) {
+        for (let i = 0; i < 16; i++) w[i] = view.getUint32(offset + i * 4, false);
+        for (let i = 16; i < 64; i++) {
+          const s0 = rotr(7, w[i - 15]) ^ rotr(18, w[i - 15]) ^ (w[i - 15] >>> 3);
+          const s1 = rotr(17, w[i - 2]) ^ rotr(19, w[i - 2]) ^ (w[i - 2] >>> 10);
+          w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+        }
+        let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+        for (let i = 0; i < 64; i++) {
+          const S1 = rotr(6, e) ^ rotr(11, e) ^ rotr(25, e);
+          const ch = (e & f) ^ (~e & g);
+          const temp1 = (h + S1 + ch + K[i] + w[i]) >>> 0;
+          const S0 = rotr(2, a) ^ rotr(13, a) ^ rotr(22, a);
+          const maj = (a & b) ^ (a & c) ^ (b & c);
+          const temp2 = (S0 + maj) >>> 0;
+          h = g; g = f; f = e; e = (d + temp1) >>> 0;
+          d = c; c = b; b = a; a = (temp1 + temp2) >>> 0;
+        }
+        h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0;
+        h4 = (h4 + e) >>> 0; h5 = (h5 + f) >>> 0; h6 = (h6 + g) >>> 0; h7 = (h7 + h) >>> 0;
+      }
+      return [h0, h1, h2, h3, h4, h5, h6, h7].map(x => x.toString(16).padStart(8, "0")).join("");
+    }
+
     let toastTimer = null;
     function showToast(message) {
       const toast = document.getElementById("toast");
@@ -1305,7 +1540,7 @@
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
         toast.classList.add("hidden");
-      }, 2400);
+      }, 2600);
     }
 
     function readStorageJSON(key, fallback) {
@@ -1492,11 +1727,13 @@
     }
 
     function getPlatformsData() {
-      const savedUrls = readStorageJSON(STORAGE_KEYS.PLATFORMS, null);
-      if (!Array.isArray(savedUrls)) return SITE_CONFIG.platforms.map(p => ({ ...p }));
+      const draftUrls = readAdminDraft(STORAGE_KEYS.PLATFORMS, null);
+      const remoteUrls = REMOTE_SITE_DATA && Array.isArray(REMOTE_SITE_DATA.platforms) ? REMOTE_SITE_DATA.platforms : null;
+      const sourceUrls = Array.isArray(draftUrls) ? draftUrls : remoteUrls;
+      if (!Array.isArray(sourceUrls)) return SITE_CONFIG.platforms.map(p => ({ ...p }));
       return SITE_CONFIG.platforms.map((p, idx) => ({
         ...p,
-        url: typeof savedUrls[idx] === "string" ? savedUrls[idx] : p.url
+        url: typeof sourceUrls[idx] === "string" ? sourceUrls[idx] : p.url
       }));
     }
 
@@ -1512,7 +1749,7 @@
       container.innerHTML = activePlatforms.map(p => `
         <a href="${escapeHTML(p.url)}" target="_blank" rel="noopener noreferrer"
           style="${p.style}"
-          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border hover:opacity-90 hover:-translate-y-0.5 transition shadow-xs">
+          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border hover:opacity-90 hover:-translate-y-0.5 transition shadow-sm">
           <span>${escapeHTML(p.name)}</span>
           <span class="text-xs opacity-80">↗</span>
         </a>
@@ -1561,13 +1798,70 @@
 
       document.getElementById("platform-edit-form").addEventListener("submit", e => {
         e.preventDefault();
-        const inputs = rowsEl.querySelectorAll("[data-platform-idx]");
-        const urls = Array.from(inputs).map(input => normalizePlatformUrl(input.value));
+        const urls = SITE_CONFIG.platforms.map((p, idx) => {
+          const input = rowsEl.querySelector(`input[data-platform-idx="${idx}"]`);
+          return input ? normalizePlatformUrl(input.value) : p.url;
+        });
         writeStorageJSON(STORAGE_KEYS.PLATFORMS, urls);
         renderPlatformLinks();
         closeModal();
         showToast("채널 링크가 저장되었습니다!");
       });
+    }
+
+    function getLiveState() {
+      if (isAdminMode) {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEYS.LIVE);
+          if (saved !== null) return saved === "true";
+        } catch (e) {}
+      }
+      if (REMOTE_SITE_DATA && typeof REMOTE_SITE_DATA.live === "boolean") {
+        return REMOTE_SITE_DATA.live;
+      }
+      return SITE_CONFIG.defaultLive;
+    }
+
+    function syncLiveUI() {
+      const isLive = getLiveState();
+      const titleText = isAdminMode ? "클릭하여 LIVE / OFFLINE 상태 전환" : (isLive ? "현재 방송 중" : "현재 오프라인");
+      const pairs = [
+        {
+          btn: document.getElementById("live-status-btn"),
+          dot: document.getElementById("live-status-dot"),
+          text: document.getElementById("live-status-text")
+        },
+        {
+          btn: document.getElementById("mobile-live-status-btn"),
+          dot: document.getElementById("mobile-live-status-dot"),
+          text: document.getElementById("mobile-live-status-text")
+        }
+      ];
+
+      pairs.forEach(({ btn, dot, text }) => {
+        if (!btn || !dot || !text) return;
+        btn.title = titleText;
+        if (isLive) {
+          btn.className = btn.id === "live-status-btn"
+            ? "mt-4 w-full inline-flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold border border-rose-500/50 bg-rose-500/20 text-rose-200 transition cursor-pointer"
+            : "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border border-rose-500/50 bg-rose-500/25 text-rose-200 transition cursor-pointer shrink-0";
+          dot.className = "w-2 h-2 rounded-full bg-rose-400 animate-live-dot";
+          text.textContent = "LIVE ON";
+        } else {
+          btn.className = btn.id === "live-status-btn"
+            ? "mt-4 w-full inline-flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold border border-white/15 bg-white/10 text-slate-300 transition cursor-pointer"
+            : "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border border-white/15 bg-white/10 text-slate-300 transition cursor-pointer shrink-0";
+          dot.className = "w-2 h-2 rounded-full bg-slate-400";
+          text.textContent = "OFFLINE";
+        }
+      });
+
+      const avatarDot = document.getElementById("avatar-status-dot");
+      if (avatarDot) {
+        avatarDot.className = isLive
+          ? "absolute -bottom-1 -right-1 w-5 h-5 rounded-full border-4 bg-rose-500 animate-live-dot"
+          : "absolute -bottom-1 -right-1 w-5 h-5 rounded-full border-4 bg-slate-400";
+      }
     }
 
     function renderProfileAndStream() {
@@ -1582,57 +1876,12 @@
       renderPlatformLinks();
       initPlatformModal();
 
-      // 방송 상태 UI 업데이트 (사이드바 + 모바일 상단바 + 아바타 점 동기화)
-      let isLive = SITE_CONFIG.defaultLive;
-      try {
-        const saved = localStorage.getItem(STORAGE_KEYS.LIVE);
-        if (saved !== null) isLive = saved === "true";
-      } catch (e) {}
-
-      const syncLiveUI = () => {
-        const pairs = [
-          {
-            btn: document.getElementById("live-status-btn"),
-            dot: document.getElementById("live-status-dot"),
-            text: document.getElementById("live-status-text")
-          },
-          {
-            btn: document.getElementById("mobile-live-status-btn"),
-            dot: document.getElementById("mobile-live-status-dot"),
-            text: document.getElementById("mobile-live-status-text")
-          }
-        ];
-
-        pairs.forEach(({ btn, dot, text }) => {
-          if (!btn || !dot || !text) return;
-          if (isLive) {
-            btn.className = btn.id === "live-status-btn"
-              ? "mt-4 w-full inline-flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold border border-rose-500/50 bg-rose-500/20 text-rose-200 transition cursor-pointer"
-              : "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border border-rose-500/50 bg-rose-500/25 text-rose-200 transition cursor-pointer shrink-0";
-            dot.className = "w-2 h-2 rounded-full bg-rose-400 animate-live-dot";
-            text.textContent = "LIVE ON";
-          } else {
-            btn.className = btn.id === "live-status-btn"
-              ? "mt-4 w-full inline-flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold border border-white/15 bg-white/8 text-slate-300 transition cursor-pointer"
-              : "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border border-white/15 bg-white/10 text-slate-300 transition cursor-pointer shrink-0";
-            dot.className = "w-2 h-2 rounded-full bg-slate-400";
-            text.textContent = "OFFLINE";
-          }
-        });
-
-        const avatarDot = document.getElementById("avatar-status-dot");
-        if (avatarDot) {
-          avatarDot.className = isLive
-            ? "absolute -bottom-1 -right-1 w-5 h-5 rounded-full border-4 bg-rose-500 animate-live-dot"
-            : "absolute -bottom-1 -right-1 w-5 h-5 rounded-full border-4 bg-slate-400";
-        }
-      };
-
       const toggleLive = () => {
-        isLive = !isLive;
-        try { localStorage.setItem(STORAGE_KEYS.LIVE, String(isLive)); } catch (e) {}
+        if (!isAdminMode) return;
+        const next = !getLiveState();
+        try { localStorage.setItem(STORAGE_KEYS.LIVE, String(next)); } catch (e) {}
         syncLiveUI();
-        showToast(isLive ? "방송 상태를 LIVE로 전환했습니다." : "방송 상태를 OFFLINE으로 전환했습니다.");
+        showToast(next ? "방송 상태를 LIVE로 전환했습니다." : "방송 상태를 OFFLINE으로 전환했습니다.");
       };
 
       document.getElementById("live-status-btn").addEventListener("click", toggleLive);
@@ -1709,34 +1958,75 @@
                 <div class="flex-1 h-2 rounded-full bg-white/10 overflow-hidden">
                   <div class="h-full rounded-full bg-gradient-to-r from-sky-400 to-amber-400" style="width:${rate}%;"></div>
                 </div>
-                <span class="text-xs text-slate-300 w-9 text-right">${rate}%</span>
+                <span class="text-xs font-semibold text-slate-300 w-9 text-right">${rate}%</span>
               </div>
             </td>
             <td class="py-3 px-3 text-center font-extrabold text-amber-300">${p.points}</td>
-            <td class="py-3 px-4 text-xs text-slate-400">${escapeHTML(p.memo || "-")}</td>
+            <td class="py-3 px-4 text-xs text-slate-300">${escapeHTML(p.memo || "-")}</td>
           </tr>
         `;
       }).join("");
     }
 
     function parseLeagueCSV(text) {
-      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const lines = String(text || "")
+        .replace(/^\uFEFF/, "")
+        .split(/\r?\n/)
+        .map(line => line.trim())
+        .filter(Boolean);
       if (lines.length === 0) return [];
-      const rows = [];
-      lines.forEach((line, idx) => {
-        const cols = line.split(",").map(c => c.trim().replace(/^"|"$/g, ""));
-        if (idx === 0 && /name|선수|이름/i.test(cols[0])) return;
-        if (!cols[0]) return;
-        rows.push(normalizePlayer({
-          name: cols[0],
-          race: cols[1] || "R",
-          win: cols[2] || 0,
-          loss: cols[3] || 0,
-          points: cols[4] !== undefined && cols[4] !== "" ? cols[4] : (parseInt(cols[2], 10) || 0) * 3,
-          memo: cols[5] || ""
-        }));
-      });
-      return rows;
+
+      const rows = lines.map(line => line.split(/[,\t]/).map(cell => cell.trim().replace(/^"|"$/g, "")));
+      const first = rows[0].join(" ").toLowerCase();
+      const hasHeader = /name|선수|player|종족|race|승|win/.test(first);
+      const dataRows = hasHeader ? rows.slice(1) : rows;
+
+      return dataRows
+        .filter(cols => cols.length >= 2 && cols[0])
+        .map(cols => {
+          const win = parseInt(cols[2], 10) || 0;
+          const loss = parseInt(cols[3], 10) || 0;
+          const pointsRaw = cols[4] !== undefined && cols[4] !== "" ? parseInt(cols[4], 10) : win * 3;
+          return normalizePlayer({
+            name: cols[0],
+            race: cols[1] || "R",
+            win,
+            loss,
+            points: Number.isNaN(pointsRaw) ? win * 3 : pointsRaw,
+            memo: cols[5] || ""
+          });
+        });
+    }
+
+    function loadLeagueStandingsData() {
+      const seasonBadge = document.getElementById("league-season-badge");
+      const draft = readAdminDraft(STORAGE_KEYS.LEAGUE_DATA, null);
+      if (Array.isArray(draft) && draft.length > 0) {
+        leagueStandings = draft.map(normalizePlayer);
+        leagueSourceLabel = "관리자 편집본";
+        if (seasonBadge) seasonBadge.textContent = SITE_CONFIG.league.season;
+        return;
+      }
+
+      const remoteSiteList = REMOTE_SITE_DATA && REMOTE_SITE_DATA.league && Array.isArray(REMOTE_SITE_DATA.league.standings)
+        ? REMOTE_SITE_DATA.league.standings : null;
+      if (remoteSiteList && remoteSiteList.length > 0) {
+        leagueStandings = remoteSiteList.map(normalizePlayer);
+        leagueSourceLabel = "site-data.json";
+        if (seasonBadge) seasonBadge.textContent = REMOTE_SITE_DATA.league.season || SITE_CONFIG.league.season;
+        return;
+      }
+
+      if (REMOTE_LEAGUE_DATA && Array.isArray(REMOTE_LEAGUE_DATA.standings) && REMOTE_LEAGUE_DATA.standings.length > 0) {
+        leagueStandings = REMOTE_LEAGUE_DATA.standings.map(normalizePlayer);
+        leagueSourceLabel = "league.json";
+        if (seasonBadge) seasonBadge.textContent = REMOTE_LEAGUE_DATA.season || SITE_CONFIG.league.season;
+        return;
+      }
+
+      leagueStandings = SITE_CONFIG.defaultLeagueStandings.map(normalizePlayer);
+      leagueSourceLabel = "기본 샘플";
+      if (seasonBadge) seasonBadge.textContent = SITE_CONFIG.league.season;
     }
 
     function initStarCraftLeague() {
@@ -1762,15 +2052,8 @@
         });
       });
 
-      // 초기 순위표 데이터 로드 (로컬 저장 -> 기본 샘플, 이후 원격 league.json 확인)
-      const saved = readStorageJSON(STORAGE_KEYS.LEAGUE_DATA, null);
-      if (Array.isArray(saved) && saved.length > 0) {
-        leagueStandings = saved.map(normalizePlayer);
-        leagueSourceLabel = "브라우저 저장본";
-      } else {
-        leagueStandings = SITE_CONFIG.defaultLeagueStandings.map(normalizePlayer);
-        leagueSourceLabel = "기본 샘플";
-      }
+      // 초기 순위표 데이터 로드 (관리자 편집본 -> site-data.json -> league.json -> 기본 샘플)
+      loadLeagueStandingsData();
       renderLeagueTable();
 
       if (window.location.protocol !== "file:") {
@@ -1778,10 +2061,12 @@
           .then(res => res.ok ? res.json() : Promise.reject())
           .then(data => {
             const list = Array.isArray(data) ? data : (Array.isArray(data.standings) ? data.standings : null);
-            if (list && list.length > 0 && !saved) {
-              leagueStandings = list.map(normalizePlayer);
-              leagueSourceLabel = "league.json";
-              if (data.season && seasonBadge) seasonBadge.textContent = data.season;
+            if (list && list.length > 0) {
+              REMOTE_LEAGUE_DATA = {
+                season: (!Array.isArray(data) && data.season) ? data.season : SITE_CONFIG.league.season,
+                standings: list
+              };
+              loadLeagueStandingsData();
               renderLeagueTable();
             }
           })
@@ -1855,11 +2140,10 @@
 
       document.getElementById("reset-league-btn").addEventListener("click", () => {
         try { localStorage.removeItem(STORAGE_KEYS.LEAGUE_DATA); } catch (e) {}
-        leagueStandings = SITE_CONFIG.defaultLeagueStandings.map(normalizePlayer);
-        leagueSourceLabel = "기본 샘플";
+        loadLeagueStandingsData();
         renderLeagueTable();
         closeModal();
-        showToast("샘플 순위표로 복원되었습니다.");
+        showToast("순위표가 기본값으로 복원되었습니다.");
       });
 
       document.getElementById("league-edit-form").addEventListener("submit", e => {
@@ -1878,7 +2162,7 @@
           }));
         });
         leagueStandings = next;
-        leagueSourceLabel = "브라우저 저장본";
+        leagueSourceLabel = "관리자 편집본";
         writeStorageJSON(STORAGE_KEYS.LEAGUE_DATA, leagueStandings);
         renderLeagueTable();
         closeModal();
@@ -1972,9 +2256,11 @@
         btn.addEventListener("click", () => loadPresetUrl(btn.dataset.url, btn.dataset.label, false));
       });
 
-      // 저장된 HTML 미리보기 복원 또는 기본 league.html 자동 확인
+      // 저장된 HTML 미리보기 복원(관리자) 또는 기본 league.html 자동 확인
       let savedHtml = null;
-      try { savedHtml = localStorage.getItem(STORAGE_KEYS.LEAGUE_HTML); } catch (e) {}
+      if (isAdminMode) {
+        try { savedHtml = localStorage.getItem(STORAGE_KEYS.LEAGUE_HTML); } catch (e) {}
+      }
       if (savedHtml) {
         showHtmlDoc(savedHtml, "브라우저에 임시 저장된 HTML");
       } else if (SITE_CONFIG.league.htmlPresets[0]) {
@@ -2034,10 +2320,11 @@
     // 7. 주간 방송 스케줄 & 수정 모달
     // =====================================================================
     function getScheduleData() {
-      const saved = readStorageJSON(STORAGE_KEYS.SCHEDULE, null);
-      return Array.isArray(saved) && saved.length === 7
-        ? saved
-        : SITE_CONFIG.defaultSchedule.map(item => ({ ...item }));
+      const draft = readAdminDraft(STORAGE_KEYS.SCHEDULE, null);
+      if (Array.isArray(draft) && draft.length === 7) return draft;
+      const remote = REMOTE_SITE_DATA && Array.isArray(REMOTE_SITE_DATA.schedule) ? REMOTE_SITE_DATA.schedule : null;
+      if (remote && remote.length === 7) return remote.map(item => ({ ...item }));
+      return SITE_CONFIG.defaultSchedule.map(item => ({ ...item }));
     }
 
     function renderSchedule() {
@@ -2139,8 +2426,11 @@
     }
 
     function getVideosData() {
-      const saved = readStorageJSON(STORAGE_KEYS.VIDEOS, null);
-      return Array.isArray(saved) ? saved : SITE_CONFIG.defaultVideos.map(v => ({ ...v }));
+      const draft = readAdminDraft(STORAGE_KEYS.VIDEOS, null);
+      if (Array.isArray(draft)) return draft;
+      const remote = REMOTE_SITE_DATA && Array.isArray(REMOTE_SITE_DATA.videos) ? REMOTE_SITE_DATA.videos : null;
+      if (remote) return remote.map(v => ({ ...v }));
+      return SITE_CONFIG.defaultVideos.map(v => ({ ...v }));
     }
 
     function renderVideos() {
@@ -2148,10 +2438,11 @@
       const videos = getVideosData();
 
       if (videos.length === 0) {
-        grid.innerHTML = `<div class="md:col-span-3 rounded-2xl border t-card p-10 text-center text-sm t-muted">등록된 추천 영상이 없습니다. 상단 [+ 영상 등록] 버튼으로 추가해 보세요!</div>`;
+        grid.innerHTML = `<div class="md:col-span-3 rounded-2xl border t-card p-10 text-center text-sm t-muted">등록된 추천 영상이 없습니다.<span class="admin-only"> 상단 [+ 영상 등록] 버튼으로 추가해 보세요!</span></div>`;
         return;
       }
 
+      const showDelete = videoManageMode && isAdminMode;
       grid.innerHTML = videos.map(v => {
         const thumb = v.youtubeId
           ? `https://img.youtube.com/vi/${encodeURIComponent(v.youtubeId)}/hqdefault.jpg`
@@ -2162,13 +2453,13 @@
               <img src="${thumb}" alt="${escapeHTML(v.title)}"
                 onerror="this.onerror=null;this.src='https://placehold.co/640x360/1e293b/f8fafc?text=Video';"
                 class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
-              <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-black/70 text-white backdrop-blur-xs">${escapeHTML(v.tag)}</span>
+              <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-black/70 text-white backdrop-blur-sm">${escapeHTML(v.tag)}</span>
             </a>
             <div class="p-4 flex-1 flex flex-col justify-between gap-2">
               <a href="${escapeHTML(v.url)}" target="_blank" rel="noopener noreferrer" class="text-sm font-bold leading-snug hover:opacity-80 line-clamp-2">${escapeHTML(v.title)}</a>
-              ${videoManageMode ? `
+              ${showDelete ? `
                 <button type="button" data-delete-video="${escapeHTML(v.id)}"
-                  class="mt-1 w-full py-1.5 rounded-xl bg-rose-500/15 text-rose-500 text-xs font-bold hover:bg-rose-500/25 transition cursor-pointer">
+                  class="admin-only mt-1 w-full py-1.5 rounded-xl bg-rose-500/15 text-rose-500 text-xs font-bold hover:bg-rose-500/25 transition cursor-pointer">
                   이 영상 삭제
                 </button>
               ` : ""}
@@ -2177,9 +2468,10 @@
         `;
       }).join("");
 
-      if (videoManageMode) {
+      if (showDelete) {
         grid.querySelectorAll("[data-delete-video]").forEach(btn => {
           btn.addEventListener("click", () => {
+            if (!isAdminMode) return;
             const id = btn.dataset.deleteVideo;
             const next = getVideosData().filter(v => v.id !== id);
             writeStorageJSON(STORAGE_KEYS.VIDEOS, next);
@@ -2238,8 +2530,11 @@
     let readingPostId = null;
 
     function getPostsData() {
-      const saved = readStorageJSON(STORAGE_KEYS.POSTS, null);
-      return Array.isArray(saved) ? saved : SITE_CONFIG.defaultPosts.map(p => ({ ...p }));
+      const draft = readAdminDraft(STORAGE_KEYS.POSTS, null);
+      if (Array.isArray(draft)) return draft;
+      const remote = REMOTE_SITE_DATA && Array.isArray(REMOTE_SITE_DATA.posts) ? REMOTE_SITE_DATA.posts : null;
+      if (remote) return remote.map(p => ({ ...p }));
+      return SITE_CONFIG.defaultPosts.map(p => ({ ...p }));
     }
 
     function renderBlog() {
@@ -2317,7 +2612,7 @@
       readModal.addEventListener("click", e => { if (e.target === readModal) closeRead(); });
 
       document.getElementById("modal-delete-btn").addEventListener("click", () => {
-        if (!readingPostId) return;
+        if (!isAdminMode || !readingPostId) return;
         const next = getPostsData().filter(p => p.id !== readingPostId);
         writeStorageJSON(STORAGE_KEYS.POSTS, next);
         renderBlog();
@@ -2506,6 +2801,7 @@
       let resetTimer = null;
       const resetBtn = document.getElementById("reset-roulette-logs-btn");
       resetBtn.addEventListener("click", () => {
+        if (!isAdminMode) return;
         if (!resetArmed) {
           resetArmed = true;
           resetBtn.textContent = "한 번 더 클릭";
@@ -2549,7 +2845,7 @@
               <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-teal-500/15 text-teal-500 shrink-0">${escapeHTML(item.tag)}</span>
             </div>
             <button type="button" data-delete-gb="${escapeHTML(item.id)}" aria-label="방명록 삭제"
-              class="text-[11px] t-muted hover:text-rose-500 transition cursor-pointer shrink-0">삭제</button>
+              class="admin-only text-[11px] t-muted hover:text-rose-500 transition cursor-pointer shrink-0">삭제</button>
           </div>
           <p class="text-xs sm:text-sm leading-relaxed break-words">${escapeHTML(item.message)}</p>
           <span class="text-[10px] t-muted">${escapeHTML(item.date)}</span>
@@ -2558,6 +2854,7 @@
 
       listEl.querySelectorAll("[data-delete-gb]").forEach(btn => {
         btn.addEventListener("click", () => {
+          if (!isAdminMode) return;
           const next = getGuestbookData().filter(g => g.id !== btn.dataset.deleteGb);
           writeStorageJSON(STORAGE_KEYS.GUESTBOOK, next);
           renderGuestbook();
@@ -2600,9 +2897,371 @@
     }
 
     // =====================================================================
-    // 13. 페이지 초기화
+    // 13. 숨김 관리자 모드, 비밀번호 변경/초기화 & site-data.json 통합 저장
     // =====================================================================
-    window.addEventListener("DOMContentLoaded", () => {
+    function getDefaultPasswordHash() {
+      return sha256Hex(String(SITE_CONFIG.adminPassword));
+    }
+
+    function isValidSha256(val) {
+      return typeof val === "string" && /^[a-f0-9]{64}$/i.test(val);
+    }
+
+    function getLocalPasswordOverride() {
+      try {
+        return localStorage.getItem(STORAGE_KEYS.ADMIN_PW_HASH);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function getEffectivePasswordHash() {
+      const local = getLocalPasswordOverride();
+      if (local === ADMIN_PW_DEFAULT_SENTINEL) return getDefaultPasswordHash();
+      if (isValidSha256(local)) return local.toLowerCase();
+
+      const remoteHash = REMOTE_SITE_DATA && REMOTE_SITE_DATA.adminPasswordHash;
+      if (isValidSha256(remoteHash)) return remoteHash.toLowerCase();
+
+      return getDefaultPasswordHash();
+    }
+
+    function getExportPasswordHash() {
+      const local = getLocalPasswordOverride();
+      if (local === ADMIN_PW_DEFAULT_SENTINEL) return null;
+      if (isValidSha256(local)) return local.toLowerCase();
+
+      const remoteHash = REMOTE_SITE_DATA && REMOTE_SITE_DATA.adminPasswordHash;
+      if (isValidSha256(remoteHash)) return remoteHash.toLowerCase();
+
+      return null;
+    }
+
+    function verifyAdminPassword(rawInput) {
+      return sha256Hex(String(rawInput ?? "")) === getEffectivePasswordHash();
+    }
+
+    function updateAdminPasswordBadge() {
+      const badge = document.getElementById("admin-pw-default-badge");
+      if (!badge) return;
+      const isDefault = getEffectivePasswordHash() === getDefaultPasswordHash();
+      badge.classList.toggle("hidden", !isDefault);
+    }
+
+    function updateAdminLockIcon() {
+      const lockBtn = document.getElementById("admin-lock-btn");
+      if (!lockBtn) return;
+      lockBtn.textContent = isAdminMode ? "🔓" : "🔒";
+      lockBtn.title = isAdminMode ? "관리자 모드 나가기" : "관리자 모드 로그인";
+    }
+
+    function refreshAllSections() {
+      syncLiveUI();
+      renderPlatformLinks();
+      loadLeagueStandingsData();
+      renderLeagueTable();
+      renderSchedule();
+      renderVideos();
+      renderBlog();
+      renderGuestbook();
+      updateAdminLockIcon();
+      updateAdminPasswordBadge();
+    }
+
+    function setAdminMode(enabled) {
+      isAdminMode = Boolean(enabled);
+      document.body.classList.toggle("is-admin", isAdminMode);
+      try {
+        if (isAdminMode) {
+          sessionStorage.setItem(STORAGE_KEYS.ADMIN_SESSION, "true");
+        } else {
+          sessionStorage.removeItem(STORAGE_KEYS.ADMIN_SESSION);
+        }
+      } catch (e) {}
+
+      if (!isAdminMode && videoManageMode) {
+        videoManageMode = false;
+        const toggleBtn = document.getElementById("toggle-video-manage-btn");
+        if (toggleBtn) {
+          toggleBtn.textContent = "관리(삭제)";
+          toggleBtn.classList.remove("border-rose-500", "text-rose-500");
+        }
+      }
+
+      refreshAllSections();
+    }
+
+    function exportSiteData() {
+      if (!isAdminMode) return;
+      const exportPwHash = getExportPasswordHash();
+      const payload = {
+        version: 1,
+        updatedAt: new Date().toISOString(),
+        live: getLiveState(),
+        platforms: getPlatformsData().map(p => p.url),
+        schedule: getScheduleData(),
+        videos: getVideosData(),
+        posts: getPostsData(),
+        league: {
+          season: (REMOTE_SITE_DATA && REMOTE_SITE_DATA.league && REMOTE_SITE_DATA.league.season) || SITE_CONFIG.league.season,
+          standings: leagueStandings
+        }
+      };
+      if (exportPwHash) {
+        payload.adminPasswordHash = exportPwHash;
+      }
+
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "site-data.json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast("site-data.json 저장 완료! GitHub에 업로드하면 전체 반영됩니다.");
+    }
+
+    function initAdminPasswordModal() {
+      const modal = document.getElementById("admin-password-modal");
+      const form = document.getElementById("admin-password-form");
+      const currentInput = document.getElementById("pw-current-input");
+      const newInput = document.getElementById("pw-new-input");
+      const confirmInput = document.getElementById("pw-confirm-input");
+      const errorEl = document.getElementById("pw-change-error");
+      const resetBtn = document.getElementById("pw-reset-default-btn");
+
+      let resetArmed = false;
+      let resetTimer = null;
+      const disarmReset = () => {
+        clearTimeout(resetTimer);
+        resetArmed = false;
+        resetBtn.textContent = "1234로 초기화";
+      };
+
+      const showError = msg => {
+        errorEl.textContent = msg;
+        errorEl.classList.remove("hidden");
+      };
+
+      const closeModal = () => {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+        form.reset();
+        errorEl.classList.add("hidden");
+        disarmReset();
+      };
+
+      document.getElementById("open-admin-pw-modal-btn").addEventListener("click", () => {
+        if (!isAdminMode) return;
+        form.reset();
+        errorEl.classList.add("hidden");
+        disarmReset();
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        setTimeout(() => currentInput.focus(), 50);
+      });
+
+      document.getElementById("close-admin-pw-modal").addEventListener("click", closeModal);
+      document.getElementById("cancel-admin-pw-modal").addEventListener("click", closeModal);
+      modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
+
+      form.addEventListener("submit", e => {
+        e.preventDefault();
+        errorEl.classList.add("hidden");
+
+        if (!verifyAdminPassword(currentInput.value)) {
+          showError("현재 비밀번호가 일치하지 않습니다.");
+          currentInput.select();
+          return;
+        }
+        const nextPw = newInput.value;
+        if (nextPw.length < 4) {
+          showError("새 비밀번호는 4자 이상 입력해 주세요.");
+          newInput.focus();
+          return;
+        }
+        if (nextPw !== confirmInput.value) {
+          showError("새 비밀번호 확인이 일치하지 않습니다.");
+          confirmInput.select();
+          return;
+        }
+
+        const nextHash = sha256Hex(nextPw);
+        try {
+          if (nextHash === getDefaultPasswordHash()) {
+            localStorage.setItem(STORAGE_KEYS.ADMIN_PW_HASH, ADMIN_PW_DEFAULT_SENTINEL);
+          } else {
+            localStorage.setItem(STORAGE_KEYS.ADMIN_PW_HASH, nextHash);
+          }
+        } catch (err) {}
+
+        updateAdminPasswordBadge();
+        closeModal();
+        showToast("비밀번호가 변경되었습니다! site-data.json을 저장해 GitHub에 올려주세요.");
+      });
+
+      resetBtn.addEventListener("click", () => {
+        if (!isAdminMode) return;
+        if (!resetArmed) {
+          resetArmed = true;
+          resetBtn.textContent = "한 번 더 클릭";
+          resetTimer = setTimeout(disarmReset, 2500);
+          return;
+        }
+        disarmReset();
+        try {
+          localStorage.setItem(STORAGE_KEYS.ADMIN_PW_HASH, ADMIN_PW_DEFAULT_SENTINEL);
+        } catch (err) {}
+        updateAdminPasswordBadge();
+        closeModal();
+        showToast("비밀번호가 기본값(1234)으로 초기화되었습니다! site-data.json을 저장해 주세요.");
+      });
+    }
+
+    function initAdminMode() {
+      const modal = document.getElementById("admin-login-modal");
+      const form = document.getElementById("admin-login-form");
+      const input = document.getElementById("admin-password-input");
+      const errorEl = document.getElementById("admin-login-error");
+      const forgotBtn = document.getElementById("toggle-admin-forgot-btn");
+      const forgotBox = document.getElementById("admin-forgot-box");
+      const clearLocalPwBtn = document.getElementById("clear-local-pw-btn");
+
+      const syncClearLocalBtn = () => {
+        const hasLocal = getLocalPasswordOverride() !== null;
+        clearLocalPwBtn.classList.toggle("hidden", !hasLocal);
+      };
+
+      const openModal = () => {
+        errorEl.classList.add("hidden");
+        forgotBox.classList.add("hidden");
+        syncClearLocalBtn();
+        form.reset();
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        setTimeout(() => input.focus(), 50);
+      };
+      const closeModal = () => {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+        forgotBox.classList.add("hidden");
+        form.reset();
+        errorEl.classList.add("hidden");
+      };
+
+      forgotBtn.addEventListener("click", () => {
+        syncClearLocalBtn();
+        forgotBox.classList.toggle("hidden");
+      });
+
+      clearLocalPwBtn.addEventListener("click", () => {
+        try { localStorage.removeItem(STORAGE_KEYS.ADMIN_PW_HASH); } catch (e) {}
+        syncClearLocalBtn();
+        updateAdminPasswordBadge();
+        showToast("이 기기의 임시 비밀번호를 지웠습니다.");
+      });
+
+      const lockBtn = document.getElementById("admin-lock-btn");
+      lockBtn.addEventListener("click", () => {
+        if (isAdminMode) {
+          setAdminMode(false);
+          showToast("관리자 모드를 종료했습니다.");
+        } else {
+          openModal();
+        }
+      });
+
+      document.getElementById("close-admin-login-modal").addEventListener("click", closeModal);
+      document.getElementById("cancel-admin-login-modal").addEventListener("click", closeModal);
+      modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
+
+      form.addEventListener("submit", e => {
+        e.preventDefault();
+        if (verifyAdminPassword(input.value)) {
+          setAdminMode(true);
+          closeModal();
+          if (getEffectivePasswordHash() === getDefaultPasswordHash()) {
+            showToast("관리자 모드 활성화! 좌측 [비밀번호 변경]에서 나만의 비밀번호로 바꿔보세요.");
+          } else {
+            showToast("관리자 모드가 활성화되었습니다.");
+          }
+        } else {
+          errorEl.classList.remove("hidden");
+          input.select();
+        }
+      });
+
+      const handleLogout = () => {
+        setAdminMode(false);
+        showToast("관리자 모드를 종료했습니다.");
+      };
+      document.getElementById("admin-logout-btn").addEventListener("click", handleLogout);
+      document.getElementById("floating-admin-logout-btn").addEventListener("click", handleLogout);
+      document.getElementById("export-site-data-btn").addEventListener("click", exportSiteData);
+      document.getElementById("floating-export-site-data-btn").addEventListener("click", exportSiteData);
+
+      // 기존 site-data.json 불러오기 (PC에서 이어서 수정할 때 유용)
+      document.getElementById("import-site-data-input").addEventListener("change", e => {
+        if (!isAdminMode) return;
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const data = JSON.parse(String(ev.target.result || ""));
+            if (!data || typeof data !== "object") throw new Error("invalid");
+            if (typeof data.live === "boolean") {
+              try { localStorage.setItem(STORAGE_KEYS.LIVE, String(data.live)); } catch (err) {}
+            }
+            if (Array.isArray(data.platforms)) writeStorageJSON(STORAGE_KEYS.PLATFORMS, data.platforms);
+            if (Array.isArray(data.schedule) && data.schedule.length === 7) writeStorageJSON(STORAGE_KEYS.SCHEDULE, data.schedule);
+            if (Array.isArray(data.videos)) writeStorageJSON(STORAGE_KEYS.VIDEOS, data.videos);
+            if (Array.isArray(data.posts)) writeStorageJSON(STORAGE_KEYS.POSTS, data.posts);
+            if (data.league && Array.isArray(data.league.standings)) {
+              writeStorageJSON(STORAGE_KEYS.LEAGUE_DATA, data.league.standings.map(normalizePlayer));
+            }
+            try {
+              if (isValidSha256(data.adminPasswordHash)) {
+                localStorage.setItem(STORAGE_KEYS.ADMIN_PW_HASH, data.adminPasswordHash.toLowerCase());
+              } else {
+                localStorage.setItem(STORAGE_KEYS.ADMIN_PW_HASH, ADMIN_PW_DEFAULT_SENTINEL);
+              }
+            } catch (err) {}
+            refreshAllSections();
+            showToast(`${file.name} 설정을 불러왔습니다!`);
+          } catch (err) {
+            showToast("올바른 site-data.json 파일이 아닙니다.");
+          }
+        };
+        reader.readAsText(file, "UTF-8");
+        e.target.value = "";
+      });
+
+      initAdminPasswordModal();
+      updateAdminLockIcon();
+      updateAdminPasswordBadge();
+
+      // 주소 뒤에 ?admin 이 붙어있으면 로그인 창 자동 표시
+      try {
+        if (!isAdminMode && new URLSearchParams(window.location.search).has("admin")) {
+          openModal();
+        }
+      } catch (e) {}
+    }
+
+    // =====================================================================
+    // 14. 페이지 초기화
+    // =====================================================================
+    window.addEventListener("DOMContentLoaded", async () => {
+      try {
+        isAdminMode = sessionStorage.getItem(STORAGE_KEYS.ADMIN_SESSION) === "true";
+        document.body.classList.toggle("is-admin", isAdminMode);
+      } catch (e) {}
+
+      await loadRemoteSiteData();
+
       try { initThemeSelector(); } catch (e) { console.error(e); }
       try { initSidebar(); } catch (e) { console.error(e); }
       try { initHeroBanner(); } catch (e) { console.error(e); }
@@ -2614,6 +3273,7 @@
       try { initRoulette(); } catch (e) { console.error(e); }
       try { initGuestbook(); } catch (e) { console.error(e); }
       try { initGithubGuideModal(); } catch (e) { console.error(e); }
+      try { initAdminMode(); } catch (e) { console.error(e); }
     });
   </script>
 </body>
