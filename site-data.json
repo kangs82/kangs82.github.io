@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-23T06:50:37.192Z",
+  "updatedAt": "2026-12-23T07:08:27.608Z",
   "live": false,
   "platforms": [
     "https://www.youtube.com/@kangs_up",
@@ -66,68 +66,12 @@
     "season": "2026 시즌",
     "standings": [
       {
-        "name": "최종병기",
+        "name": "[Y]캉스",
         "race": "T",
-        "win": 9,
-        "loss": 1,
-        "points": 27,
-        "memo": "A조 1위"
-      },
-      {
-        "name": "폭군",
-        "race": "Z",
-        "win": 8,
-        "loss": 2,
-        "points": 24,
-        "memo": "디펜딩 챔피언"
-      },
-      {
-        "name": "혁명가",
-        "race": "P",
-        "win": 7,
-        "loss": 3,
-        "points": 21,
-        "memo": "다승 상위권"
-      },
-      {
-        "name": "천재테란",
-        "race": "T",
-        "win": 6,
-        "loss": 4,
-        "points": 18,
-        "memo": "운영 강자"
-      },
-      {
-        "name": "투신",
-        "race": "Z",
-        "win": 5,
-        "loss": 5,
-        "points": 15,
-        "memo": "공격적 플레이"
-      },
-      {
-        "name": "괴수",
-        "race": "P",
-        "win": 4,
-        "loss": 6,
-        "points": 12,
-        "memo": "다크호스"
-      },
-      {
-        "name": "불꽃테란",
-        "race": "T",
-        "win": 3,
-        "loss": 7,
-        "points": 9,
-        "memo": "중위권"
-      },
-      {
-        "name": "총사령관",
-        "race": "P",
-        "win": 1,
-        "loss": 9,
-        "points": 3,
-        "memo": "도전자"
+        "win": 0,
+        "loss": 0,
+        "points": 0,
+        "memo": ""
       }
     ]
   }
