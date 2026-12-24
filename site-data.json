@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-23T07:17:01.141Z",
+  "updatedAt": "2026-12-24T01:38:39.750Z",
   "live": false,
   "platforms": [
     "https://www.youtube.com/@kangs_up",
@@ -12,43 +12,43 @@
     {
       "day": "월요일",
       "status": "휴방",
-      "title": "방송 준비",
+      "title": "일정 미정",
       "time": "-"
     },
     {
       "day": "화요일",
       "status": "휴방",
-      "title": "방송 준비",
+      "title": "일정 미정",
       "time": "-"
     },
     {
       "day": "수요일",
       "status": "휴방",
-      "title": "방송 준비",
+      "title": "일정 미정",
       "time": "-"
     },
     {
       "day": "목요일",
       "status": "방송",
-      "title": "오후.. 그들 리그 출발? 준비때문에 반반...",
+      "title": "일정 미정",
       "time": "-"
     },
     {
       "day": "금요일",
       "status": "휴방",
-      "title": "메리 크리스마스~ 가족과~",
-      "time": "휴식"
+      "title": "일정 미정",
+      "time": "-"
     },
     {
       "day": "토요일",
       "status": "방송",
-      "title": "그들만의 리그...",
-      "time": "오후 시간..."
+      "title": "일정 미정",
+      "time": "-"
     },
     {
       "day": "일요일",
       "status": "유동",
-      "title": "미정이....",
+      "title": "일정 미정",
       "time": "-"
     }
   ],
